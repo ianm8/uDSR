@@ -1,6 +1,6 @@
 # About the uDSR
 
-The uDSR is a small software defined direct sampling HF receiver. It uses the ADC10080 from TI clocked at 81 MHz. The FPGA is from Brisbane Silicon which is based on the ??? from GOWIN. The receiver features a single band-pass filter, MMIC and 16:1 transformer (12 dB voltage gain). After building and using the uDST, the following questions arose that I wanted answers to:
+The uDSR is a small software defined direct sampling HF receiver. It uses the ADC10080 from TI clocked at 81 MHz. The FPGA is from Brisbane Silicon which is based on the GW1NR-LV9 from GOWIN. The receiver features a single band-pass filter, MMIC and 16:1 transformer (12 dB voltage gain). After building and using the uDST, the following questions arose that I wanted answers to:
 
  * uDST has good large signal handling so can we get away with a single bandpass filter?
  * I suggested swapping out the 27 MHz oscillator in the BR100 for a 24 MHz TCXO giving a sample rate of 80 MHz. It works well, but how well does the standard 27 MHz oscillator work with a sample rate of 81 MHz?
