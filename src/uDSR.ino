@@ -1,5 +1,5 @@
 /*
- * uDSR Version 1.1.250
+ * uDSR Version 1.2.250
  *
  * Copyright 2026 Ian Mitchell VK7IAN
  * Licenced under the GNU GPL Version 3
@@ -7,7 +7,7 @@
  *
  * Libraries
  *
- *  TFT_eSPI2 in TFF_ePSI2 folder (based on https://github.com/Bodmer/TFT_eSPI)
+ *  Tiny4kOLED: https://github.com/datacute/Tiny4kOLED
  *
  * Filter Design
  *
@@ -30,6 +30,7 @@
  *  0.7.250 improved noise blanker
  *  1.0.250 release
  *  1.1.250 limiter (audio blanker)
+ *  1.2.250 optimise FIR filters
  */
 
 //#define DEBUG_LED
@@ -55,7 +56,27 @@
 #include "hardware/vreg.h"
 #include "pico/bootrom.h"
 
-#define VERSION_STRING "  V1.1."
+// catch build options where possible
+#if !defined(ARDUINO_PICO_MAJOR) || (ARDUINO_PICO_MAJOR < 6)
+#error "Tools > Board > Boards Manager: update Raspberry Pi Pico/RP2040/RP2350 to 6.x or later"
+#endif
+#ifndef ARDUINO_SEEED_XIAO_RP2350
+#error "Tools > Board must be set to 'Seeed XIAO RP2350'"
+#endif
+#if !defined(__OPTIMIZE__) || defined(__OPTIMIZE_SIZE__) || defined(__NO_INLINE__)
+#error "Self-test 1: set Tools > Optimize to -O3 (core 1 timing depends on it)"
+#endif
+#if defined(F_CPU) && (F_CPU != 250000000L)
+#error "Self-test 1: set Tools > CPU Speed to 250 MHz"
+#endif
+#ifndef NO_USB
+#error "Tools > USB Stack must be set to 'No USB'"
+#endif
+#ifdef USE_TINYUSB
+#error "Tools > USB Stack must be set to 'No USB' (TinyUSB selected)"
+#endif
+
+#define VERSION_STRING "  V1.2."
 #define MENU_TIMEOUT 5000u
 #define POPUP_TIMEOUT 5000u
 #define BAND_80M 0
@@ -1997,7 +2018,6 @@ void loop(void)
       radio.frequency = save_data[radio.band].frequency;
       old_frequency = radio.frequency;
       old_band = radio.band;
-      // mute during change
       set_frequency();
     }
   }
